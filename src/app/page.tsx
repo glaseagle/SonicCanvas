@@ -1,3 +1,4 @@
+
 'use client';
 
 import type { MouseEvent } from 'react';
@@ -6,9 +7,11 @@ import { useState, useRef, useEffect } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import { transcribeAudioToText } from '@/ai/flows/transcribe-audio-to-text';
 import { summarizePostIts } from '@/ai/flows/summarize-post-its';
+import { organizeBySimilarity } from '@/ai/flows/organize-by-similarity';
+
 
 import type { PostItType } from '@/lib/types';
-import { getNextColor } from '@/lib/colors';
+import { getNextColor, POST_IT_BG_COLORS } from '@/lib/colors';
 
 import Header from '@/components/sonic-canvas/header';
 import PostIt from '@/components/sonic-canvas/post-it';
@@ -161,6 +164,10 @@ export default function Home() {
     setPostIts(prev => prev.map(p => p.id === id ? { ...p, x: newPosition.x, y: newPosition.y } : p));
   };
 
+  const handleUpdatePostItColor = (id: string, color: string) => {
+    setPostIts(prev => prev.map(p => (p.id === id ? { ...p, color } : p)));
+  };
+
   const handleResetPositions = () => {
     setPostIts(prev => prev.map(p => ({ ...p, x: p.initialX, y: p.initialY })));
      toast({
@@ -195,6 +202,71 @@ export default function Home() {
     }
   };
 
+  const repositionNotes = (newNotes: PostItType[]) => {
+    const PADDING = 20;
+    const NOTE_WIDTH = 250;
+    const NOTE_HEIGHT = 200;
+    let currentX = PADDING;
+    let currentY = 100;
+
+    const repositionedNotes = newNotes.map(note => {
+        if (currentX + NOTE_WIDTH + PADDING > window.innerWidth) {
+            currentX = PADDING;
+            currentY += NOTE_HEIGHT + PADDING;
+        }
+
+        const newPosition = { x: currentX, y: currentY };
+        currentX += NOTE_WIDTH + PADDING;
+
+        return { ...note, ...newPosition };
+    });
+    setPostIts(repositionedNotes);
+  };
+
+  const handleOrganizeByColor = () => {
+    const sorted = [...postIts].sort((a, b) => {
+        const aIndex = POST_IT_BG_COLORS.indexOf(a.color);
+        const bIndex = POST_IT_BG_COLORS.indexOf(b.color);
+        return aIndex - bIndex;
+    });
+    repositionNotes(sorted);
+    toast({ title: "Organized by Color" });
+  };
+
+  const handleOrganizeByWordCount = () => {
+    const sorted = [...postIts].sort((a, b) => {
+        return a.text.split(' ').length - b.text.split(' ').length;
+    });
+    repositionNotes(sorted);
+    toast({ title: "Organized by Word Count" });
+  };
+
+  const handleOrganizeBySimilarity = async () => {
+    if (postIts.length < 2) {
+        toast({ title: "Not enough notes to organize by similarity."});
+        return;
+    }
+    setIsSummaryLoading(true);
+    try {
+        const { orderedNotes } = await organizeBySimilarity({ notes: postIts });
+        const postItMap = new Map(postIts.map(p => [p.id, p]));
+        const sorted = orderedNotes.map(id => postItMap.get(id)!);
+        repositionNotes(sorted);
+        toast({ title: "Organized by Similarity" });
+    } catch (error) {
+        console.error("Similarity organization error:", error);
+        toast({ variant: "destructive", title: "Organization Failed" });
+    } finally {
+        setIsSummaryLoading(false);
+    }
+  };
+
+  const handleOrganizeRandomly = () => {
+      const shuffled = [...postIts].sort(() => Math.random() - 0.5);
+      repositionNotes(shuffled);
+      toast({ title: "Organized Randomly" });
+  };
+
 
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden">
@@ -202,6 +274,10 @@ export default function Home() {
         onSummarize={handleSummarize}
         onReset={handleResetPositions}
         isSummaryLoading={isSummaryLoading}
+        onOrganizeByColor={handleOrganizeByColor}
+        onOrganizeByWordCount={handleOrganizeByWordCount}
+        onOrganizeBySimilarity={handleOrganizeBySimilarity}
+        onOrganizeRandomly={handleOrganizeRandomly}
       />
       <main className="flex-1 w-full h-full relative cursor-crosshair" onClick={handleCanvasClick}>
         {postIts.map(postIt => (
@@ -209,6 +285,7 @@ export default function Home() {
             key={postIt.id}
             postIt={postIt}
             onDragEnd={handleUpdatePostItPosition}
+            onColorChange={handleUpdatePostItColor}
           />
         ))}
 
@@ -236,3 +313,5 @@ export default function Home() {
     </div>
   );
 }
+
+    

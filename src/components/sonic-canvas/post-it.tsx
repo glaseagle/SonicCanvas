@@ -1,19 +1,28 @@
+
 'use client';
 
 import type { MouseEvent } from 'react';
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, Palette } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { cn } from '@/lib/utils';
 import type { PostItType } from '@/lib/types';
+import { POST_IT_BG_COLORS } from '@/lib/colors';
 
 type PostItProps = {
   postIt: PostItType;
   onDragEnd: (id: string, position: { x: number; y: number }) => void;
+  onColorChange: (id: string, color: string) => void;
 };
 
-export default function PostIt({ postIt, onDragEnd }: PostItProps) {
+export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps) {
   const [position, setPosition] = useState({ x: postIt.x, y: postIt.y });
   const [isDragging, setIsDragging] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -42,7 +51,7 @@ export default function PostIt({ postIt, onDragEnd }: PostItProps) {
   }, [postIt.x, postIt.y]);
 
   const handleMouseDown = (e: MouseEvent<HTMLDivElement>) => {
-    if (!nodeRef.current) return;
+    if (!nodeRef.current || (e.target as HTMLElement).closest('[data-color-picker="true"]')) return;
     setIsDragging(true);
     const rect = nodeRef.current.getBoundingClientRect();
     dragStartOffset.current = {
@@ -96,7 +105,7 @@ export default function PostIt({ postIt, onDragEnd }: PostItProps) {
       ref={nodeRef}
       data-post-it="true"
       className={cn(
-        'absolute w-[250px] h-auto shadow-lg cursor-grab transition-all duration-300 ease-in-out',
+        'absolute w-[250px] h-[200px] shadow-lg cursor-grab transition-all duration-300 ease-in-out',
         isDragging && 'cursor-grabbing scale-105 shadow-2xl z-20',
         isMounted ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
       )}
@@ -107,10 +116,10 @@ export default function PostIt({ postIt, onDragEnd }: PostItProps) {
         style={{ backgroundColor: postIt.color }}
         onMouseDown={handleMouseDown}
       >
-        <CardContent className="p-4 flex-grow text-stone-800">
+        <CardContent className="p-4 flex-grow text-stone-800 overflow-y-auto">
           <p>{postIt.text}</p>
         </CardContent>
-        <CardFooter className="p-2 pt-0">
+        <CardFooter className="p-2 pt-0 flex justify-between">
           <Button
             variant="ghost"
             size="icon"
@@ -121,8 +130,39 @@ export default function PostIt({ postIt, onDragEnd }: PostItProps) {
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             <span className="sr-only">Play audio</span>
           </Button>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+               <Button
+                variant="ghost"
+                size="icon"
+                data-color-picker="true"
+                onMouseDown={(e) => e.stopPropagation()}
+                className="text-stone-600 hover:bg-black/10 hover:text-stone-800"
+              >
+                <Palette className="h-4 w-4" />
+                <span className="sr-only">Change color</span>
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent onMouseDown={(e) => e.stopPropagation()}>
+              <div className="grid grid-cols-3 gap-2 p-2">
+              {POST_IT_BG_COLORS.map(color => (
+                <DropdownMenuItem
+                  key={color}
+                  className="cursor-pointer"
+                  onSelect={() => onColorChange(postIt.id, color)}
+                >
+                   <div className="w-6 h-6 rounded-full border" style={{ backgroundColor: color }} />
+                </DropdownMenuItem>
+              ))}
+              </div>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
         </CardFooter>
       </Card>
     </div>
   );
 }
+
+    
