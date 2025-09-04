@@ -168,6 +168,10 @@ export default function Home() {
     setPostIts(prev => prev.map(p => (p.id === id ? { ...p, color } : p)));
   };
 
+  const handleUpdatePostItSize = (id: string, size: number) => {
+    setPostIts(prev => prev.map(p => (p.id === id ? { ...p, size } : p)));
+  };
+
   const handleResetPositions = () => {
     setPostIts(prev => prev.map(p => ({ ...p, x: p.initialX, y: p.initialY })));
      toast({
@@ -204,18 +208,19 @@ export default function Home() {
 
   const repositionNotes = (newNotes: PostItType[]) => {
     const PADDING = 40;
-    const NOTE_DIAMETER = 225;
     let currentX = PADDING;
     let currentY = 100;
+    const windowWidth = window.innerWidth;
 
     const repositionedNotes = newNotes.map(note => {
-        if (currentX + NOTE_DIAMETER + PADDING > window.innerWidth) {
+      const noteDiameter = note.size || 225;
+        if (currentX + noteDiameter + PADDING > windowWidth) {
             currentX = PADDING;
-            currentY += NOTE_DIAMETER + PADDING;
+            currentY += noteDiameter + PADDING;
         }
 
         const newPosition = { x: currentX, y: currentY };
-        currentX += NOTE_DIAMETER + PADDING;
+        currentX += noteDiameter + PADDING;
 
         return { ...note, ...newPosition };
     });
@@ -288,6 +293,7 @@ export default function Home() {
             postIt={postIt}
             onDragEnd={handleUpdatePostItPosition}
             onColorChange={handleUpdatePostItColor}
+            onSizeChange={handleUpdatePostItSize}
           />
         ))}
 

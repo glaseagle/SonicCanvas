@@ -2,7 +2,6 @@
 'use client';
 
 import React from 'react';
-import { cn } from '@/lib/utils';
 import type { PostItType } from '@/lib/types';
 import { POST_IT_BG_COLORS } from '@/lib/colors';
 
@@ -10,36 +9,57 @@ type StandingWaveProps = {
   postIt: PostItType;
 };
 
-// Map colors to animation durations (frequencies)
-const colorToFrequency: { [color: string]: number } = {
-  [POST_IT_BG_COLORS[0]]: 4, // Peach
-  [POST_IT_BG_COLORS[1]]: 5, // Mint
-  [POST_IT_BG_COLORS[2]]: 6, // Lavender
-  [POST_IT_BG_COLORS[3]]: 7, // Pink
-  [POST_IT_BG_COLORS[4]]: 8, // Yellow
-  [POST_IT_BG_COLORS[5]]: 9, // Blue
+// Map colors to wave properties
+const colorToWaveProps: { [color: string]: { count: number; baseDuration: number } } = {
+  [POST_IT_BG_COLORS[0]]: { count: 2, baseDuration: 4.0 }, // Peach
+  [POST_IT_BG_COLORS[1]]: { count: 3, baseDuration: 3.5 }, // Mint
+  [POST_IT_BG_COLORS[2]]: { count: 4, baseDuration: 3.0 }, // Lavender
+  [POST_IT_BG_COLORS[3]]: { count: 5, baseDuration: 2.5 }, // Pink
+  [POST_IT_BG_COLORS[4]]: { count: 6, baseDuration: 2.0 }, // Yellow
+  [POST_IT_BG_COLORS[5]]: { count: 7, baseDuration: 1.5 }, // Blue
 };
 
 export default function StandingWave({ postIt }: StandingWaveProps) {
-  const noteRadius = 225 / 2;
-  const textLength = postIt.text.length;
-  // Calculate wave distance based on text length. Min 50, max 200.
-  const waveDistance = Math.min(50 + textLength * 2, 300);
-  const animationDuration = colorToFrequency[postIt.color] || 5;
+  const { color, text, x, y, size = 150 } = postIt;
+  
+  const noteRadius = size / 2;
+  const textLength = text.length;
 
-  const waveStyle: React.CSSProperties = {
+  // Longer text = larger radius and longer fade time
+  const waveDistance = Math.min(50 + textLength * 2, 400);
+  const durationModifier = 1 + textLength / 100;
+
+  const { count, baseDuration } = colorToWaveProps[color] || { count: 1, baseDuration: 5 };
+  const animationDuration = baseDuration * durationModifier;
+
+  const waveContainerStyle: React.CSSProperties = {
     position: 'absolute',
-    left: `${postIt.x + noteRadius}px`,
-    top: `${postIt.y + noteRadius}px`,
+    left: `${x + noteRadius}px`,
+    top: `${y + noteRadius}px`,
     transform: 'translate(-50%, -50%)',
-    '--wave-color': postIt.color,
-    '--wave-distance': `${waveDistance}px`,
-    '--animation-duration': `${animationDuration}s`,
-  } as React.CSSProperties;
+    width: '1px',
+    height: '1px',
+  };
 
   return (
-    <div style={waveStyle} className="w-0 h-0">
-      <div className="absolute w-[225px] h-[225px] rounded-full wave-circle" />
+    <div style={waveContainerStyle}>
+      {Array.from({ length: count }).map((_, i) => {
+        const waveStyle: React.CSSProperties = {
+          '--wave-color': color,
+          '--start-size': `${size}px`,
+          '--end-size': `${size + waveDistance}px`,
+          '--animation-duration': `${animationDuration}s`,
+          animationDelay: `${(i * animationDuration) / count}s`,
+        } as React.CSSProperties;
+
+        return (
+          <div
+            key={i}
+            className="wave-circle"
+            style={waveStyle}
+          />
+        );
+      })}
     </div>
   );
 }

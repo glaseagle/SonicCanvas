@@ -89,6 +89,7 @@ body {
 
 @layer components {
   .wave-circle {
+    position: absolute;
     transform: translate(-50%, -50%);
     border-radius: 9999px;
     background-color: transparent;
@@ -101,13 +102,13 @@ body {
 
 @keyframes expand-wave {
   0% {
-    width: 225px;
-    height: 225px;
+    width: var(--start-size);
+    height: var(--start-size);
     opacity: 0.8;
   }
   100% {
-    width: calc(225px + var(--wave-distance));
-    height: calc(225px + var(--wave-distance));
+    width: var(--end-size);
+    height: var(--end-size);
     opacity: 0;
   }
 }

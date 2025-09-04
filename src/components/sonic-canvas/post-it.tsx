@@ -2,7 +2,7 @@
 'use client';
 
 import type { MouseEvent } from 'react';
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Pause, Palette } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,9 +20,10 @@ type PostItProps = {
   postIt: PostItType;
   onDragEnd: (id: string, position: { x: number; y: number }) => void;
   onColorChange: (id: string, color: string) => void;
+  onSizeChange: (id: string, size: number) => void;
 };
 
-export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps) {
+export default function PostIt({ postIt, onDragEnd, onColorChange, onSizeChange }: PostItProps) {
   const [position, setPosition] = useState({ x: postIt.x, y: postIt.y });
   const [isDragging, setIsDragging] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -31,6 +32,15 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const dragStartOffset = useRef({ x: 0, y: 0 });
   const nodeRef = useRef<HTMLDivElement>(null);
+
+  const noteSize = useMemo(() => {
+    const size = Math.max(120, 100 + postIt.text.length * 1.5);
+    return Math.min(size, 400); // Set a max size
+  }, [postIt.text]);
+
+  useEffect(() => {
+    onSizeChange(postIt.id, noteSize);
+  }, [noteSize, postIt.id, onSizeChange]);
 
   useEffect(() => {
     const timeout = setTimeout(() => setIsMounted(true), 10);
@@ -62,21 +72,22 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
 
   const handleMouseMove = (e: MouseEvent) => {
     if (!isDragging) return;
-    setPosition({
-      x: e.clientX - dragStartOffset.current.x,
-      y: e.clientY - dragStartOffset.current.y,
-    });
+    const newX = e.clientX - dragStartOffset.current.x;
+    const newY = e.clientY - dragStartOffset.current.y;
+    setPosition({ x: newX, y: newY });
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = (e: MouseEvent) => {
     if (!isDragging) return;
     setIsDragging(false);
-    onDragEnd(postIt.id, position);
+    const newX = e.clientX - dragStartOffset.current.x;
+    const newY = e.clientY - dragStartOffset.current.y;
+    onDragEnd(postIt.id, { x: newX, y: newY });
   };
   
   useEffect(() => {
     const moveHandler = (e: globalThis.MouseEvent) => handleMouseMove(e as unknown as MouseEvent);
-    const upHandler = (e: globalThis.MouseEvent) => handleMouseUp();
+    const upHandler = (e: globalThis.MouseEvent) => handleMouseUp(e as unknown as MouseEvent);
 
     if (isDragging) {
       window.addEventListener('mousemove', moveHandler);
@@ -86,6 +97,7 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
       window.removeEventListener('mousemove', moveHandler);
       window.removeEventListener('mouseup', upHandler);
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isDragging, onDragEnd]);
 
 
@@ -104,18 +116,23 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
       ref={nodeRef}
       data-post-it="true"
       className={cn(
-        'absolute w-[225px] h-[225px] rounded-full shadow-lg cursor-grab transition-all duration-300 ease-in-out z-10',
+        'absolute rounded-full shadow-lg cursor-grab transition-all duration-300 ease-in-out z-10',
         isDragging && 'cursor-grabbing scale-105 shadow-2xl z-20',
         isMounted ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
       )}
-      style={{ left: `${position.x}px`, top: `${position.y}px` }}
+      style={{ 
+        left: `${position.x}px`, 
+        top: `${position.y}px`,
+        width: `${noteSize}px`,
+        height: `${noteSize}px`,
+       }}
     >
       <Card
-        className="h-full w-full rounded-full flex flex-col items-center justify-center"
+        className="h-full w-full rounded-full flex flex-col items-center justify-center overflow-hidden"
         style={{ backgroundColor: postIt.color }}
         onMouseDown={handleMouseDown}
       >
-        <CardContent className="p-8 pt-6 flex-grow text-stone-800 overflow-y-auto text-center flex items-center justify-center">
+        <CardContent className="p-8 pt-6 flex-grow text-stone-800 text-center flex items-center justify-center">
           <p>{postIt.text}</p>
         </CardContent>
         <CardFooter className="p-3 pt-0 flex justify-center items-center gap-4">

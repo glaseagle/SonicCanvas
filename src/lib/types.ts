@@ -7,4 +7,5 @@ export type PostItType = {
   y: number;
   initialX: number;
   initialY: number;
+  size?: number;
 };
