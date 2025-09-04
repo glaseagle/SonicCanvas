@@ -9,16 +9,19 @@ type StandingWaveProps = {
   postIt: PostItType;
 };
 
-// Map colors to wave properties
-// Slower duration = more spread out waves
-const colorToWaveProps: { [color: string]: { count: number; baseDuration: number } } = {
-  [POST_IT_BG_COLORS[0]]: { count: 2, baseDuration: 5 }, // Peach
-  [POST_IT_BG_COLORS[1]]: { count: 3, baseDuration: 4.5 }, // Mint
-  [POST_IT_BG_COLORS[2]]: { count: 4, baseDuration: 4 }, // Lavender
-  [POST_IT_BG_COLORS[3]]: { count: 5, baseDuration: 3.5 }, // Pink
-  [POST_IT_BG_COLORS[4]]: { count: 6, baseDuration: 3 }, // Yellow
-  [POST_IT_BG_COLORS[5]]: { count: 7, baseDuration: 2.5 }, // Blue
+// Map colors to a density multiplier
+const colorToWaveDensity: { [color: string]: number } = {
+  [POST_IT_BG_COLORS[0]]: 1.0, // Peach
+  [POST_IT_BG_COLORS[1]]: 1.1, // Mint
+  [POST_IT_BG_COLORS[2]]: 1.2, // Lavender
+  [POST_IT_BG_COLORS[3]]: 1.3, // Pink
+  [POST_IT_BG_COLORS[4]]: 1.4, // Yellow
+  [POST_IT_BG_COLORS[5]]: 1.5, // Blue
 };
+
+const WAVE_BASE_SPEED = 10; // Base duration in seconds for the animation
+const WAVE_BASE_DISTANCE = 300; // Base distance in pixels waves will travel
+const WAVE_BASE_COUNT = 2; // The minimum number of waves for any note
 
 export default function StandingWave({ postIt }: StandingWaveProps) {
   const { color, text, x, y, size = 150 } = postIt;
@@ -26,12 +29,14 @@ export default function StandingWave({ postIt }: StandingWaveProps) {
   const noteRadius = size / 2;
   const textLength = text.length;
 
-  // Longer text = larger radius and longer fade time
-  const waveDistance = Math.min(100 + textLength * 4, 600);
-  const durationModifier = 1 + textLength / 50;
+  // Longer text = farther distance
+  const waveDistance = WAVE_BASE_DISTANCE + textLength * 5;
+  
+  // Wave count is based on text length and color
+  const densityMultiplier = colorToWaveDensity[color] || 1;
+  const count = Math.floor(WAVE_BASE_COUNT + (textLength / 20) * densityMultiplier);
 
-  const { count, baseDuration } = colorToWaveProps[color] || { count: 1, baseDuration: 1 };
-  const animationDuration = baseDuration * durationModifier;
+  const animationDuration = WAVE_BASE_SPEED;
 
   const waveContainerStyle: React.CSSProperties = {
     position: 'absolute',
@@ -64,3 +69,4 @@ export default function StandingWave({ postIt }: StandingWaveProps) {
     </div>
   );
 }
+
