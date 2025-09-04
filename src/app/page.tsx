@@ -36,7 +36,7 @@ type RecordingState = {
 };
 
 const RECORDING_DURATION = 10000; // 10 seconds
-const calculateNoteSize = (text: string) => Math.min(Math.max(120, 100 + text.length * 1.5), 400);
+const calculateNoteSize = (text: string) => Math.min(Math.max(150, 100 + text.length * 2), 400);
 
 
 export default function Home() {
