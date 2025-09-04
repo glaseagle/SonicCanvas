@@ -2,7 +2,7 @@
 'use client';
 
 import type { MouseEvent } from 'react';
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Play, Pause, Palette } from 'lucide-react';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,10 +20,9 @@ type PostItProps = {
   postIt: PostItType;
   onDragEnd: (id: string, position: { x: number; y: number }) => void;
   onColorChange: (id: string, color: string) => void;
-  onSizeChange: (id: string, size: number) => void;
 };
 
-export default function PostIt({ postIt, onDragEnd, onColorChange, onSizeChange }: PostItProps) {
+export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps) {
   const [position, setPosition] = useState({ x: postIt.x, y: postIt.y });
   const [isDragging, setIsDragging] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
@@ -33,14 +32,7 @@ export default function PostIt({ postIt, onDragEnd, onColorChange, onSizeChange 
   const dragStartOffset = useRef({ x: 0, y: 0 });
   const nodeRef = useRef<HTMLDivElement>(null);
 
-  const noteSize = useMemo(() => {
-    const size = Math.max(120, 100 + postIt.text.length * 1.5);
-    return Math.min(size, 400); // Set a max size
-  }, [postIt.text]);
-
-  useEffect(() => {
-    onSizeChange(postIt.id, noteSize);
-  }, [noteSize, postIt.id, onSizeChange]);
+  const noteSize = postIt.size || 224;
 
   useEffect(() => {
     const timeout = setTimeout(() => setIsMounted(true), 10);

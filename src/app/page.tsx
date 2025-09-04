@@ -36,6 +36,8 @@ type RecordingState = {
 };
 
 const RECORDING_DURATION = 10000; // 10 seconds
+const calculateNoteSize = (text: string) => Math.min(Math.max(120, 100 + text.length * 1.5), 400);
+
 
 export default function Home() {
   const [postIts, setPostIts] = useState<PostItType[]>([]);
@@ -109,6 +111,7 @@ export default function Home() {
                 y: y - 112,
                 initialX: x - 112,
                 initialY: y - 112,
+                size: calculateNoteSize(transcription),
               };
               setPostIts(prev => [...prev, newPostIt]);
             } else {
@@ -166,10 +169,6 @@ export default function Home() {
 
   const handleUpdatePostItColor = (id: string, color: string) => {
     setPostIts(prev => prev.map(p => (p.id === id ? { ...p, color } : p)));
-  };
-
-  const handleUpdatePostItSize = (id: string, size: number) => {
-    setPostIts(prev => prev.map(p => (p.id === id ? { ...p, size } : p)));
   };
 
   const handleResetPositions = () => {
@@ -293,7 +292,6 @@ export default function Home() {
             postIt={postIt}
             onDragEnd={handleUpdatePostItPosition}
             onColorChange={handleUpdatePostItColor}
-            onSizeChange={handleUpdatePostItSize}
           />
         ))}
 
@@ -321,5 +319,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
