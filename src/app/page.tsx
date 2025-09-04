@@ -16,6 +16,7 @@ import { getNextColor, POST_IT_BG_COLORS } from '@/lib/colors';
 import Header from '@/components/sonic-canvas/header';
 import PostIt from '@/components/sonic-canvas/post-it';
 import RecorderIndicator from '@/components/sonic-canvas/recorder-indicator';
+import StandingWave from '@/components/sonic-canvas/standing-wave';
 import {
   AlertDialog,
   AlertDialogContent,
@@ -104,10 +105,10 @@ export default function Home() {
                 text: transcription,
                 audioUrl: audioUrl,
                 color: getNextColor(),
-                x: x - 125, // center post-it on click
-                y: y - 100,
-                initialX: x - 125,
-                initialY: y - 100,
+                x: x - 112, // center post-it on click
+                y: y - 112,
+                initialX: x - 112,
+                initialY: y - 112,
               };
               setPostIts(prev => [...prev, newPostIt]);
             } else {
@@ -152,11 +153,10 @@ export default function Home() {
   };
 
   const handleCanvasClick = (e: MouseEvent<HTMLElement>) => {
-    // Prevent starting a new recording if a post-it was clicked
     if ((e.target as HTMLElement).closest('[data-post-it="true"]')) {
       return;
     }
-    stopRecording(); // Stop any existing recording
+    stopRecording(); 
     startRecording(e.clientX, e.clientY);
   };
 
@@ -203,20 +203,19 @@ export default function Home() {
   };
 
   const repositionNotes = (newNotes: PostItType[]) => {
-    const PADDING = 20;
-    const NOTE_WIDTH = 250;
-    const NOTE_HEIGHT = 200;
+    const PADDING = 40;
+    const NOTE_DIAMETER = 225;
     let currentX = PADDING;
     let currentY = 100;
 
     const repositionedNotes = newNotes.map(note => {
-        if (currentX + NOTE_WIDTH + PADDING > window.innerWidth) {
+        if (currentX + NOTE_DIAMETER + PADDING > window.innerWidth) {
             currentX = PADDING;
-            currentY += NOTE_HEIGHT + PADDING;
+            currentY += NOTE_DIAMETER + PADDING;
         }
 
         const newPosition = { x: currentX, y: currentY };
-        currentX += NOTE_WIDTH + PADDING;
+        currentX += NOTE_DIAMETER + PADDING;
 
         return { ...note, ...newPosition };
     });
@@ -280,6 +279,9 @@ export default function Home() {
         onOrganizeRandomly={handleOrganizeRandomly}
       />
       <main className="flex-1 w-full h-full relative cursor-crosshair" onClick={handleCanvasClick}>
+        {postIts.map(postIt => (
+            <StandingWave key={`wave-${postIt.id}`} postIt={postIt} />
+        ))}
         {postIts.map(postIt => (
           <PostIt
             key={postIt.id}

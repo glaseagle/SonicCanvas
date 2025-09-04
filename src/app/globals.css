@@ -86,3 +86,28 @@ body {
     @apply bg-background text-foreground;
   }
 }
+
+@layer components {
+  .wave-circle {
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background-color: transparent;
+    border-style: solid;
+    border-width: 2px;
+    border-color: var(--wave-color);
+    animation: expand-wave var(--animation-duration) infinite ease-out;
+  }
+}
+
+@keyframes expand-wave {
+  0% {
+    width: 225px;
+    height: 225px;
+    opacity: 0.8;
+  }
+  100% {
+    width: calc(225px + var(--wave-distance));
+    height: calc(225px + var(--wave-distance));
+    opacity: 0;
+  }
+}

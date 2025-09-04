@@ -45,7 +45,6 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
     };
   }, [postIt.audioUrl]);
   
-  // Update internal position if props change (e.g., on reset)
   useEffect(() => {
     setPosition({ x: postIt.x, y: postIt.y });
   }, [postIt.x, postIt.y]);
@@ -105,27 +104,27 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
       ref={nodeRef}
       data-post-it="true"
       className={cn(
-        'absolute w-[250px] h-[200px] shadow-lg cursor-grab transition-all duration-300 ease-in-out',
+        'absolute w-[225px] h-[225px] rounded-full shadow-lg cursor-grab transition-all duration-300 ease-in-out z-10',
         isDragging && 'cursor-grabbing scale-105 shadow-2xl z-20',
         isMounted ? 'opacity-100 scale-100' : 'opacity-0 scale-90'
       )}
       style={{ left: `${position.x}px`, top: `${position.y}px` }}
     >
       <Card
-        className="h-full flex flex-col"
+        className="h-full w-full rounded-full flex flex-col items-center justify-center"
         style={{ backgroundColor: postIt.color }}
         onMouseDown={handleMouseDown}
       >
-        <CardContent className="p-4 flex-grow text-stone-800 overflow-y-auto">
+        <CardContent className="p-8 pt-6 flex-grow text-stone-800 overflow-y-auto text-center flex items-center justify-center">
           <p>{postIt.text}</p>
         </CardContent>
-        <CardFooter className="p-2 pt-0 flex justify-between">
+        <CardFooter className="p-3 pt-0 flex justify-center items-center gap-4">
           <Button
             variant="ghost"
             size="icon"
             onClick={togglePlay}
             onMouseDown={(e) => e.stopPropagation()}
-            className="text-stone-600 hover:bg-black/10 hover:text-stone-800"
+            className="text-stone-600 hover:bg-black/10 hover:text-stone-800 rounded-full"
           >
             {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             <span className="sr-only">Play audio</span>
@@ -138,7 +137,7 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
                 size="icon"
                 data-color-picker="true"
                 onMouseDown={(e) => e.stopPropagation()}
-                className="text-stone-600 hover:bg-black/10 hover:text-stone-800"
+                className="text-stone-600 hover:bg-black/10 hover:text-stone-800 rounded-full"
               >
                 <Palette className="h-4 w-4" />
                 <span className="sr-only">Change color</span>
@@ -164,5 +163,3 @@ export default function PostIt({ postIt, onDragEnd, onColorChange }: PostItProps
     </div>
   );
 }
-
-    
