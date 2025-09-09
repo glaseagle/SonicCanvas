@@ -10,7 +10,6 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import {PostItType} from '@/lib/types';
 
 
 const PostItSchema = z.object({
@@ -22,6 +21,7 @@ const PostItSchema = z.object({
   y: z.number(),
   initialX: z.number(),
   initialY: z.number(),
+  size: z.number().optional(),
 });
 
 const OrganizeBySimilarityInputSchema = z.object({

@@ -9,6 +9,8 @@ import { transcribeAudioToText } from '@/ai/flows/transcribe-audio-to-text';
 import { summarizePostIts } from '@/ai/flows/summarize-post-its';
 import { organizeBySimilarity } from '@/ai/flows/organize-by-similarity';
 
+// Initialize Firebase
+import '@/lib/firebase';
 
 import type { PostItType } from '@/lib/types';
 import { getNextColor, POST_IT_BG_COLORS } from '@/lib/colors';
@@ -251,7 +253,7 @@ export default function Home() {
     }
     setIsSummaryLoading(true);
     try {
-        const { orderedNotes } = await organizeBySimilarity({ notes: postIts });
+        const { orderedNotes } = await organizeBySimilarity({ notes: postIts.map(p => ({...p, audioUrl: ''})) });
         const postItMap = new Map(postIts.map(p => [p.id, p]));
         const sorted = orderedNotes.map(id => postItMap.get(id)!);
         repositionNotes(sorted);
