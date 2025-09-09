@@ -30,7 +30,7 @@ const summarizePostItsPrompt = ai.definePrompt({
   Given the following list of texts from post-it notes, identify the key themes and provide a summary:
 
   {{#each postItTexts}}
-  - {{{this}}}
+  - {{this}}
   {{/each}}
   `,
 });
